@@ -19,4 +19,5 @@ if(process.platform==='linux'&&process.getuid()===0){
   process.setgid(1000);
   process.setuid(1000);
 }
+await import('./simple-presentation-access.mjs');
 await import('./presentation-start.mjs');
