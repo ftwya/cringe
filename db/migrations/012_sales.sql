@@ -1,0 +1,12 @@
+ALTER TABLE clients ADD COLUMN utm_json TEXT NOT NULL DEFAULT '{}';
+ALTER TABLE clients ADD COLUMN custom_json TEXT NOT NULL DEFAULT '{}';
+ALTER TABLE carts ADD COLUMN updated_at INTEGER NOT NULL DEFAULT 0;
+CREATE TABLE deal_history(id TEXT PRIMARY KEY,deal_id TEXT NOT NULL REFERENCES deals(id),actor_id TEXT REFERENCES users(id),at INTEGER NOT NULL,stage_id TEXT REFERENCES deal_stages(id),message TEXT NOT NULL);
+CREATE TABLE crm_interactions(id TEXT PRIMARY KEY,client_id TEXT NOT NULL REFERENCES clients(id),staff_id TEXT REFERENCES users(id),kind TEXT NOT NULL CHECK(kind IN ('call','message','note')),channel TEXT NOT NULL,body TEXT NOT NULL,result TEXT NOT NULL DEFAULT '',next_action TEXT NOT NULL DEFAULT '',duration_seconds INTEGER NOT NULL DEFAULT 0,private INTEGER NOT NULL DEFAULT 0,created_at INTEGER NOT NULL);
+CREATE TABLE crm_segments(id TEXT PRIMARY KEY,name TEXT NOT NULL,filters_json TEXT NOT NULL,created_by TEXT NOT NULL REFERENCES users(id));
+CREATE TABLE crm_custom_fields(id TEXT PRIMARY KEY,name TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 1);
+CREATE TABLE client_aliases(source_id TEXT PRIMARY KEY REFERENCES clients(id),target_id TEXT NOT NULL REFERENCES clients(id),actor_id TEXT NOT NULL REFERENCES users(id),created_at INTEGER NOT NULL,CHECK(source_id<>target_id));
+CREATE TABLE automation_rules(id TEXT PRIMARY KEY,event TEXT NOT NULL,title TEXT NOT NULL,delay_hours INTEGER NOT NULL DEFAULT 24,assignee_id TEXT REFERENCES users(id),enabled INTEGER NOT NULL DEFAULT 1,created_at INTEGER NOT NULL);
+CREATE TABLE automation_runs(rule_id TEXT NOT NULL REFERENCES automation_rules(id),event_id TEXT NOT NULL,task_id TEXT NOT NULL REFERENCES tasks(id),created_at INTEGER NOT NULL,PRIMARY KEY(rule_id,event_id));
+CREATE TABLE automation_sources(id TEXT PRIMARY KEY,created_at INTEGER NOT NULL);
+CREATE INDEX crm_interaction_client ON crm_interactions(client_id,created_at);

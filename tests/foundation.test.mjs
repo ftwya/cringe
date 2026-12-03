@@ -19,8 +19,8 @@ function fixture(t) {
     INSERT INTO product_variants(id,product_id,sku) VALUES ('v1','p1','DEMO-A'),('v2','p2','DEMO-P');
     INSERT INTO orders(id,client_id,status,subtotal_kopecks,total_kopecks,created_at)
       VALUES ('o1','c1','awaiting_payment',10000,10000,1);
-    INSERT INTO order_items(id,order_id,variant_id,title_snapshot,unit_price_kopecks,quantity)
-      VALUES ('i1','o1','v1','Тестовое аудио',10000,1);
+    INSERT INTO order_items(id,order_id,variant_id,title_snapshot,unit_price_kopecks,quantity,kind_snapshot)
+      VALUES ('i1','o1','v1','Тестовое аудио',10000,1,'audio');
     INSERT INTO payments(id,order_id,method,amount_kopecks,created_at)
       VALUES ('pay1','o1','card',10000,1);
   `);
@@ -29,7 +29,7 @@ function fixture(t) {
 
 function succeed(db) {
   db.exec(`UPDATE payments SET status='succeeded',provider_event_id='demo-event-1' WHERE id='pay1';
-    UPDATE orders SET status='paid' WHERE id='o1';`);
+    UPDATE orders SET status='paid',payment_status='succeeded' WHERE id='o1';`);
 }
 
 function grant(db, { id = 'e1', client = 'c1', item = 'i1' } = {}) {
@@ -49,8 +49,9 @@ function diary(db) {
 
 test('migration is repeatable and records its checksum', t => {
   const db = fixture(t);
+  const before=db.prepare('SELECT count(*) AS n FROM schema_migrations').get().n;
   assert.deepEqual(migrate(db), []);
-  assert.equal(db.prepare('SELECT count(*) AS n FROM schema_migrations').get().n, 1);
+  assert.equal(db.prepare('SELECT count(*) AS n FROM schema_migrations').get().n, before);
   db.exec(`UPDATE schema_migrations SET checksum='changed'`);
   assert.throws(() => migrate(db), /Applied migration changed/);
 });
@@ -63,7 +64,7 @@ test('foreign keys reject orphan client and duplicate user profile', t => {
 
 test('email uniqueness is case insensitive', t => {
   const db = fixture(t);
-  assert.throws(() => db.exec(`INSERT INTO users VALUES('u3','Демо',NULL,'ONE@example.invalid','active',1)`), /UNIQUE/);
+  assert.throws(() => db.exec(`INSERT INTO users(id,display_name,phone,email,status,created_at) VALUES('u3','Демо',NULL,'ONE@example.invalid','active',1)`), /UNIQUE/);
 });
 
 test('money rejects fractional kopecks, negatives and invalid totals', t => {
@@ -91,15 +92,15 @@ test('payment must match server order amount and have an event on success', t =>
 test('only one successful payment per order, provider event is unique', t => {
   const db = fixture(t);
   succeed(db);
-  assert.throws(() => db.exec(`INSERT INTO payments VALUES('pay2','o1','demo','sbp','succeeded',10000,'demo-event-2',2)`), /UNIQUE/);
-  assert.throws(() => db.exec(`INSERT INTO payments VALUES('pay3','o1','demo','sbp','failed',10000,'demo-event-1',2)`), /UNIQUE/);
+  assert.throws(() => db.exec(`INSERT INTO payments(id,order_id,mode,method,status,amount_kopecks,provider_event_id,created_at) VALUES('pay2','o1','demo','sbp','succeeded',10000,'demo-event-2',2)`), /UNIQUE/);
+  assert.throws(() => db.exec(`INSERT INTO payments(id,order_id,mode,method,status,amount_kopecks,provider_event_id,created_at) VALUES('pay3','o1','demo','sbp','failed',10000,'demo-event-1',2)`), /UNIQUE/);
 });
 
 test('failed payment permits a new attempt but the old attempt is immutable', t => {
   const db = fixture(t);
   db.exec(`UPDATE payments SET status='failed' WHERE id='pay1'`);
   assert.throws(() => db.exec(`UPDATE payments SET status='succeeded',provider_event_id='x' WHERE id='pay1'`), /immutable/);
-  db.exec(`INSERT INTO payments VALUES('pay2','o1','demo','sbp','pending',10000,NULL,2)`);
+  db.exec(`INSERT INTO payments(id,order_id,mode,method,status,amount_kopecks,provider_event_id,created_at) VALUES('pay2','o1','demo','sbp','pending',10000,NULL,2)`);
   assert.equal(db.prepare('SELECT count(*) AS n FROM payments').get().n, 2);
 });
 
@@ -121,7 +122,7 @@ test('paid digital entitlement is unique, bound to owner and revocable', t => {
 
 test('physical item never grants digital access', t => {
   const db = fixture(t);
-  db.exec(`UPDATE order_items SET variant_id='v2' WHERE id='i1'`);
+  db.exec(`UPDATE order_items SET variant_id='v2',kind_snapshot='physical' WHERE id='i1'`);
   succeed(db);
   assert.throws(() => grant(db), /requires a paid digital/);
 });
@@ -169,7 +170,7 @@ test('sleep accepts an overnight interval and rejects invalid range or quality',
 test('diary shares require its owner, current version, and finite validity', t => {
   const db = fixture(t);
   diary(db);
-  const share = db.prepare(`INSERT INTO sleep_shares VALUES(? ,?,'night1',?,'s1',100,?,NULL)`);
+  const share = db.prepare(`INSERT INTO sleep_shares(id,client_id,sleep_entry_id,entry_version,specialist_id,granted_at,expires_at,revoked_at) VALUES(? ,?,'night1',?,'s1',100,?,NULL)`);
   assert.throws(() => share.run('bad-owner', 'c2', 1, 200), /FOREIGN KEY/);
   assert.throws(() => share.run('bad-version', 'c1', 2, 200), /current diary version/);
   assert.throws(() => share.run('bad-expiry', 'c1', 1, 50), /CHECK/);
@@ -181,7 +182,7 @@ test('diary shares require its owner, current version, and finite validity', t =
 test('editing diary advances version and makes earlier consent stale', t => {
   const db = fixture(t);
   diary(db);
-  db.exec(`INSERT INTO sleep_shares VALUES('share1','c1','night1',1,'s1',100,200,NULL)`);
+  db.exec(`INSERT INTO sleep_shares(id,client_id,sleep_entry_id,entry_version,specialist_id,granted_at,expires_at,revoked_at) VALUES('share1','c1','night1',1,'s1',100,200,NULL)`);
   assert.throws(() => db.exec(`UPDATE sleep_entries SET comment='Изменено'`), /next version/);
   db.exec(`UPDATE sleep_entries SET comment='Изменено',version=2`);
   const current = db.prepare(`SELECT count(*) AS n FROM sleep_shares s
@@ -202,7 +203,7 @@ test('transaction rolls back both order change and failed access grant', t => {
   const db = fixture(t);
   db.exec('BEGIN');
   try {
-    db.exec(`UPDATE orders SET status='paid' WHERE id='o1'`);
+    db.exec(`UPDATE orders SET status='paid',payment_status='succeeded' WHERE id='o1'`);
     grant(db);
     assert.fail('unpaid access should fail');
   } catch (error) {

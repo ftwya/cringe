@@ -1,0 +1,10 @@
+CREATE TABLE courses(product_id TEXT PRIMARY KEY REFERENCES products(id),author_id TEXT REFERENCES users(id),author_name TEXT NOT NULL DEFAULT '',access_days INTEGER CHECK(access_days BETWEEN 1 AND 3650),sequential INTEGER NOT NULL DEFAULT 0 CHECK(sequential IN (0,1)),version INTEGER NOT NULL DEFAULT 1);
+CREATE TABLE course_modules(id TEXT PRIMARY KEY,course_id TEXT NOT NULL REFERENCES courses(product_id),title TEXT NOT NULL,position INTEGER NOT NULL);
+CREATE TABLE course_lessons(id TEXT PRIMARY KEY,module_id TEXT NOT NULL REFERENCES course_modules(id),title TEXT NOT NULL,position INTEGER NOT NULL,published INTEGER NOT NULL DEFAULT 0,preview INTEGER NOT NULL DEFAULT 0,body TEXT NOT NULL DEFAULT '',questions_json TEXT NOT NULL DEFAULT '[]');
+CREATE TABLE course_materials(id TEXT PRIMARY KEY,lesson_id TEXT NOT NULL REFERENCES course_lessons(id),kind TEXT NOT NULL CHECK(kind IN ('video','audio','pdf','image')),title TEXT NOT NULL,mime TEXT NOT NULL,url TEXT,data BLOB);
+CREATE TABLE lesson_progress(user_id TEXT NOT NULL REFERENCES users(id),lesson_id TEXT NOT NULL REFERENCES course_lessons(id),completed_at INTEGER,position_seconds REAL NOT NULL DEFAULT 0,last_seen_at INTEGER NOT NULL,PRIMARY KEY(user_id,lesson_id));
+CREATE TABLE course_attempts(id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id),lesson_id TEXT NOT NULL REFERENCES course_lessons(id),answers_json TEXT NOT NULL,result_json TEXT NOT NULL,score INTEGER NOT NULL,total INTEGER NOT NULL,created_at INTEGER NOT NULL);
+ALTER TABLE order_items ADD COLUMN access_days_snapshot INTEGER;
+CREATE INDEX course_module_order ON course_modules(course_id,position,id);
+CREATE INDEX course_lesson_order ON course_lessons(module_id,position,id);
+CREATE INDEX lesson_attempt_user ON course_attempts(user_id,lesson_id,created_at);

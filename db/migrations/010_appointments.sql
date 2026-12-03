@@ -1,0 +1,17 @@
+ALTER TABLE users ADD COLUMN specialty TEXT NOT NULL DEFAULT '';
+ALTER TABLE users ADD COLUMN specialist_photo TEXT NOT NULL DEFAULT '';
+CREATE TABLE availability_windows(id TEXT PRIMARY KEY,specialist_id TEXT NOT NULL REFERENCES users(id),starts_at INTEGER NOT NULL,ends_at INTEGER NOT NULL,format TEXT NOT NULL CHECK(format IN ('online','offline')),location TEXT NOT NULL DEFAULT '',slot_minutes INTEGER NOT NULL CHECK(slot_minutes BETWEEN 15 AND 240),blocked INTEGER NOT NULL DEFAULT 0,active INTEGER NOT NULL DEFAULT 1,version INTEGER NOT NULL DEFAULT 1,CHECK(ends_at>starts_at));
+CREATE INDEX availability_time ON availability_windows(specialist_id,starts_at,ends_at);
+ALTER TABLE appointments ADD COLUMN window_id TEXT REFERENCES availability_windows(id);
+ALTER TABLE appointments ADD COLUMN request TEXT NOT NULL DEFAULT '';
+ALTER TABLE appointments ADD COLUMN location TEXT NOT NULL DEFAULT '';
+ALTER TABLE appointments ADD COLUMN meeting_url TEXT NOT NULL DEFAULT '';
+ALTER TABLE appointments ADD COLUMN version INTEGER NOT NULL DEFAULT 1;
+CREATE TABLE appointment_history(id TEXT PRIMARY KEY,appointment_id TEXT NOT NULL REFERENCES appointments(id),actor_id TEXT NOT NULL REFERENCES users(id),action TEXT NOT NULL,at INTEGER NOT NULL,from_start INTEGER,to_start INTEGER);
+CREATE TABLE appointment_notes(appointment_id TEXT NOT NULL REFERENCES appointments(id),author_id TEXT NOT NULL REFERENCES users(id),body TEXT NOT NULL DEFAULT '',version INTEGER NOT NULL DEFAULT 1,updated_at INTEGER NOT NULL,PRIMARY KEY(appointment_id,author_id));
+CREATE TRIGGER appointment_client_overlap_insert BEFORE INSERT ON appointments WHEN NEW.status IN ('requested','confirmed') AND EXISTS(SELECT 1 FROM appointments a WHERE a.client_id=NEW.client_id AND a.status IN ('requested','confirmed') AND a.starts_at<NEW.ends_at AND a.ends_at>NEW.starts_at) BEGIN SELECT RAISE(ABORT,'Client interval already booked'); END;
+CREATE TRIGGER appointment_client_overlap_update BEFORE UPDATE ON appointments WHEN NEW.status IN ('requested','confirmed') AND EXISTS(SELECT 1 FROM appointments a WHERE a.id<>NEW.id AND a.client_id=NEW.client_id AND a.status IN ('requested','confirmed') AND a.starts_at<NEW.ends_at AND a.ends_at>NEW.starts_at) BEGIN SELECT RAISE(ABORT,'Client interval already booked'); END;
+CREATE TABLE notifications_next(id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id),order_id TEXT REFERENCES orders(id),kind TEXT NOT NULL CHECK(kind IN ('payment_succeeded','payment_refunded','appointment_requested','appointment_confirmed','appointment_rescheduled','appointment_cancelled','appointment_completed','appointment_no_show')),message TEXT NOT NULL,created_at INTEGER NOT NULL,appointment_id TEXT REFERENCES appointments(id),revision INTEGER NOT NULL DEFAULT 0,CHECK((order_id IS NOT NULL AND appointment_id IS NULL) OR (appointment_id IS NOT NULL AND order_id IS NULL)),UNIQUE(order_id,kind),UNIQUE(user_id,appointment_id,revision,kind));
+INSERT INTO notifications_next(id,user_id,order_id,kind,message,created_at) SELECT id,user_id,order_id,kind,message,created_at FROM notifications;
+DROP TABLE notifications;
+ALTER TABLE notifications_next RENAME TO notifications;

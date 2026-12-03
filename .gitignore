@@ -7,3 +7,23 @@ node_modules/
 *.tar
 *.tar.gz
 coverage/
+release/
+build/
+out/
+tmp/
+temp/
+*.log
+*.zip
+*.sqlite*
+*.db
+*.pem
+*.key
+*.p12
+*.pfx
+*credentials*.json
+*accounts.private.json
+.DS_Store
+Thumbs.db
+docs/previews/
+.openai/
+# dist/ contains hand-written frontend source and MUST remain tracked.

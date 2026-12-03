@@ -1,3 +1,5 @@
+import path from 'node:path';
+import {dataDir as configuredDataDir} from '../src/server/runtime.mjs';
 import { DatabaseSync } from 'node:sqlite';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
@@ -33,9 +35,9 @@ export function migrate(db) {
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
-  const dataDir = new URL('../.data/', import.meta.url);
+  const dataDir = configuredDataDir();
   mkdirSync(dataDir, { recursive: true });
-  const db = new DatabaseSync(fileURLToPath(new URL('krinzh.sqlite', dataDir)));
+  const db = new DatabaseSync(path.join(dataDir,'krinzh.sqlite'));
   try {
     const applied = migrate(db);
     console.log(applied.length ? `Applied: ${applied.join(', ')}` : 'Database is up to date.');

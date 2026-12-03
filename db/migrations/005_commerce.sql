@@ -1,0 +1,13 @@
+CREATE TABLE carts(id TEXT PRIMARY KEY,owner_key TEXT NOT NULL UNIQUE,promo_code TEXT,version INTEGER NOT NULL DEFAULT 1);
+CREATE TABLE cart_items(cart_id TEXT NOT NULL REFERENCES carts(id),variant_id TEXT NOT NULL REFERENCES product_variants(id),quantity INTEGER NOT NULL CHECK(quantity BETWEEN 1 AND 99),PRIMARY KEY(cart_id,variant_id));
+CREATE TABLE promo_codes(code TEXT PRIMARY KEY,kind TEXT NOT NULL CHECK(kind IN('percent','fixed')),amount INTEGER NOT NULL CHECK(amount>0),starts_at INTEGER NOT NULL,ends_at INTEGER NOT NULL,max_uses INTEGER NOT NULL,uses INTEGER NOT NULL DEFAULT 0,minimum_kopecks INTEGER NOT NULL DEFAULT 0,category_id TEXT REFERENCES product_categories(id),active INTEGER NOT NULL DEFAULT 1);
+CREATE TABLE delivery_methods(id TEXT PRIMARY KEY,name TEXT NOT NULL,fee_kopecks INTEGER NOT NULL CHECK(fee_kopecks>=0),active INTEGER NOT NULL DEFAULT 1);
+ALTER TABLE orders ADD COLUMN contact_json TEXT NOT NULL DEFAULT '{}';
+ALTER TABLE orders ADD COLUMN delivery_json TEXT NOT NULL DEFAULT '{}';
+ALTER TABLE orders ADD COLUMN promo_code TEXT;
+ALTER TABLE orders ADD COLUMN payment_status TEXT NOT NULL DEFAULT 'pending';
+ALTER TABLE orders ADD COLUMN fulfillment_status TEXT NOT NULL DEFAULT 'awaiting_payment';
+ALTER TABLE orders ADD COLUMN request_key TEXT;
+ALTER TABLE orders ADD COLUMN cart_version INTEGER;
+CREATE UNIQUE INDEX order_request_once ON orders(client_id,request_key);
+CREATE TABLE order_history(id TEXT PRIMARY KEY,order_id TEXT NOT NULL REFERENCES orders(id),actor_id TEXT REFERENCES users(id),at INTEGER NOT NULL,status TEXT NOT NULL);

@@ -1,0 +1,23 @@
+import path from 'node:path';
+import {dataDir} from '../src/server/runtime.mjs';
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync,mkdirSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import {runInNewContext} from 'node:vm';
+import {migrate} from './migrate.mjs';
+import {normalizeSearch} from '../src/server/crm.mjs';
+if(process.env.NODE_ENV==='production')throw new Error('Demo seed only.');
+mkdirSync(dataDir(),{recursive:true});
+const db=new DatabaseSync(path.join(dataDir(),'krinzh.sqlite'));migrate(db);
+const categories=['Товары для комфортного сна','Товары для расслабления','БАДы и добавки','Медитации','Гипнозы','Аудиопрограммы','Курсы и программы'];
+for(let i=0;i<categories.length;i++)db.prepare('INSERT OR IGNORE INTO product_categories VALUES(?,?,1)').run('cat-'+i,categories[i]);
+const source=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
+const products=runInNewContext(source.slice(source.indexOf('const products = [')+'const products = '.length,source.indexOf('const defaultPrefs')).trim().replace(/;$/,''));
+for(const p of products){if(db.prepare('SELECT id FROM products WHERE id=?').get(p.id))continue;
+ const kind={Товары:'physical',Аудио:'audio',Обучение:'course',Программы:p.id==='retreat'?'retreat':'individual'}[p.kind];
+ const amount=Number(p.price.replace(/[^\d]/g,''));
+ const details={art:p.art,...(kind==='physical'?{availability:'Не задано'}:{}),...(p.priceSource?{priceNote:'Округлённый ориентир, проверен 02.12.2026. '+p.priceSource}:{})};
+ db.prepare('INSERT INTO products(id,kind,title,description,price_kopecks,status,details_json,category_id,short_description,created_at,updated_at,search_title) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)').run(p.id,kind,p.title,p.description,amount*100,amount?'published':'draft',JSON.stringify(details),kind==='physical'?'cat-0':kind==='audio'?'cat-3':'cat-6',p.subtitle,Date.now(),Date.now(),normalizeSearch(p.title));
+ db.prepare('INSERT INTO product_variants(id,product_id,sku) VALUES(?,?,?)').run('variant-'+p.id,p.id,'DEMO-'+p.id);
+}
+db.close();console.log('Catalog seed ready; existing products were not changed.');
