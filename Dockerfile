@@ -20,4 +20,4 @@ ENV APP_MODE=presentation \
 VOLUME ["/data"]
 EXPOSE 8080
 
-CMD ["node", "scripts/presentation-start.mjs"]
+CMD ["node", "scripts/container-start.mjs"]
