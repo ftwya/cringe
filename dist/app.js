@@ -214,6 +214,7 @@ function render(){
   if(identityState.loading){shell(empty('shield','Проверяем сеанс','Подключаемся к локальному серверу.'));return;}
   if(identityState.error){role='client';shell(`${heading('Сервер недоступен','Для текущей версии нужен работающий локальный сервер.')}<div class="card">${empty('shield','Запустите приложение','Откройте start-app.cmd в каталоге проекта, затем обновите страницу.',button('auth-retry','Повторить подключение','outline'))}</div>`);return;}
   if(!identityState.offline&&!identityState.user&&(role!=='client'||['profile','auth'].includes(page))){role='client';shell(authPage());return;}
+  if(identityState.user&&role!==identityState.user.interface&&['home','auth'].includes(page)){go(`#/${identityState.user.interface}/home`);return;}
   if(identityState.user&&(role!==identityState.user.interface||!allowedPage(page)||page==='denied')){role=identityState.user.interface;page='denied';shell(`${heading('Нет доступа','Этот раздел не входит в ваши полномочия.')}<div class="card">${empty('shield','Данные не открыты','Права определяются сервером. Обратитесь к главному администратору, если нужен другой доступ.',link('home','В свой кабинет','button outline'))}</div>`);return;}
   const connectedCrm=identityState.user&&['clients','profile','journal'].includes(page)?crmUi.renderPage(page):null;
   const catalogContent=['shop','catalog','favorites'].includes(page)?catalogUi.page():null;
@@ -236,6 +237,9 @@ function render(){
 function navigate(){
   const [route,queryString='']=location.hash.replace(/^#\/?/,'').split('?');
   const [nextRole,nextPage]=route.split('/');
+  const signedIn=identityState.user;
+  if(signedIn&&(!route||['home','auth'].includes(nextPage)&&nextRole!==signedIn.interface)){history.replaceState(null,'',`#/${signedIn.interface}/home`);navigate();return;}
+  if(signedIn&&nextPage==='auth'){history.replaceState(null,'',`#/${signedIn.interface}/home`);navigate();return;}
   const allowed=new Set([...navs[nextRole||'client']||[],['checkout'],['pay'],['payments'],['access'],['profile'],['auth'],['settings'],['about'],['privacy'],['notifications'],['support'],...(nextRole==='client'?[['cart'],['favorites'],['orders'],['messages'],['returns'],['loyalty'],['reviews']]:[])].map(v=>v[0]));
   if(!Object.hasOwn(roles,nextRole)||!allowed.has(nextPage)){location.replace('#/client/home');return;}
   role=nextRole;page=nextPage;menuOpen=false;query='';shopCategory='Все';
