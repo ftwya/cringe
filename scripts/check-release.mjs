@@ -2,7 +2,7 @@ import {readdirSync,readFileSync,lstatSync,existsSync} from 'node:fs';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
-export const releaseEntries=['.gitignore','.gitattributes','.env.example','package.json','README.md','start-app.cmd','dist','src','db','scripts','tests','docs'];
+export const releaseEntries=['Dockerfile','.dockerignore','.gitignore','.gitattributes','.env.example','package.json','README.md','start-app.cmd','dist','src','db','scripts','tests','docs'];
 export const projectRoot=fileURLToPath(new URL('../',import.meta.url));
 export function releaseFiles(){
  const list=[];

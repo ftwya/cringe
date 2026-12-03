@@ -1,0 +1,33 @@
+# Allow only runtime source into the Docker build context.
+**
+!Dockerfile
+!.dockerignore
+!package.json
+!src/
+!src/**
+!dist/
+!dist/**
+!db/
+!db/**
+!scripts/
+!scripts/**
+
+# Never permit private/runtime files even if they appear inside a source folder.
+**/node_modules
+**/.git
+**/.data
+**/.local
+**/.env
+**/.env.*
+**/*.sqlite*
+**/*.db
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/*credentials*.json
+**/accounts.private.json
+**/*.log
+**/*.zip
+**/*.tar
+**/*.tar.gz
