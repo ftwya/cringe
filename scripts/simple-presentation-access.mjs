@@ -13,6 +13,6 @@ if(process.env.APP_MODE==='presentation'&&existsSync(file)&&!existsSync(marker))
  db.prepare('DELETE FROM auth_sessions WHERE user_id=?').run(u.id);
  db.prepare('DELETE FROM auth_challenges WHERE user_id=?').run(u.id);
  }
- db.exec('COMMIT');writeFileSync(marker,JSON.stringify({appliedAt:Date.now()}));
+ db.exec('COMMIT');const accountsFile=path.join(root,'accounts.private.json');if(existsSync(accountsFile)){const accounts=JSON.parse(readFileSync(accountsFile,'utf8'));for(const role of ['client','specialist','admin'])delete accounts[role+'@krinzh.invalid'];writeFileSync(accountsFile,JSON.stringify(accounts,null,2),{mode:0o600});}writeFileSync(marker,JSON.stringify({appliedAt:Date.now()}));
  }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e;}finally{db.close();}
 }
