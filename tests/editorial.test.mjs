@@ -9,5 +9,5 @@ test('editorial sources, distinct covers and specialist profile edits respect ex
  assert.throws(()=>call('/api/appointments/specialists/'+owner.id+'/profile','PATCH',stranger,body),e=>e.status===403);
  assert.equal(call('/api/appointments/specialists/'+owner.id+'/profile','PATCH',owner,body).status,200);assert.equal(db.prepare('SELECT specialist_bio FROM users WHERE id=?').get(owner.id).specialist_bio,'Обновлённое описание');
  assert.throws(()=>call('/api/appointments/specialists/'+owner.id+'/profile','PATCH',owner,{...body,version:body.version+1,photo:'/arbitrary-file'}),e=>e.status===400);
- const publicPeople=get('/api/content/home').highlights.specialists;assert.ok(publicPeople.every(p=>p.specialist_photo&&!('email' in p)));assert.equal(new Set(publicPeople.map(p=>p.specialist_photo)).size,publicPeople.length);
+ const broadcasts=get('/api/content/home').highlights.broadcasts;assert.equal(broadcasts.filter(b=>b.is_mock===1&&b.status==='archived').length,3);assert.equal(new Set(broadcasts.map(b=>b.image)).size,3);const publicPeople=get('/api/content/home').highlights.specialists;assert.ok(publicPeople.every(p=>p.specialist_photo&&!('email' in p)));assert.equal(new Set(publicPeople.map(p=>p.specialist_photo)).size,publicPeople.length);
 });
