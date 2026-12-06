@@ -92,7 +92,8 @@ export function createCrmApi({db,now=Date.now}){
     const user=current.user;if(!user)throw new HttpError(401,'Войдите в систему.');
     if(path==='/api/me/profile'){
       const account=db.prepare('SELECT * FROM users WHERE id=?').get(user.id),client=db.prepare('SELECT * FROM clients WHERE user_id=?').get(user.id);
-      if(method==='GET')return {status:200,body:{profile:{name:account.display_name,phone:account.phone,email:account.email,address:client?.address??null,version:account.profile_version}}};
+      const loyalty=client?{balance:db.prepare('SELECT coalesce(sum(points),0) n FROM loyalty_ledger WHERE client_id=?').get(client.id).n,earnPercent:db.prepare('SELECT earn_percent FROM loyalty_settings WHERE id=1').get().earn_percent}:null;
+      if(method==='GET')return {status:200,body:{profile:{name:account.display_name,phone:account.phone,email:account.email,address:client?.address??null,loyalty,version:account.profile_version}}};
       if(method==='PATCH'){
         fields(data,['name','phone','email','address','version','currentPassword']);version(data.version);
         if(data.version!==account.profile_version)throw new HttpError(409,'Профиль изменён в другой сессии. Обновите данные.');
@@ -113,7 +114,7 @@ export function createCrmApi({db,now=Date.now}){
             if(address!==client.address)changes.push('address');audit(user.id,'profile_updated',client.id,{fields:changes});
           }else audit(user.id,'profile_updated',null,{fields:changes},user.id);
         });
-        return {status:200,body:{user:describeUser(db,user.id),profile:{...next,address:address??null,version:data.version+1}}};
+        return {status:200,body:{user:describeUser(db,user.id),profile:{...next,address:address??null,loyalty,version:data.version+1}}};
       }
       throw new HttpError(405,'Метод не поддерживается.');
     }
