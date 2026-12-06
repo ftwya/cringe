@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {migrate} from '../scripts/migrate.mjs';
+import {createContentApi} from '../src/server/content.mjs';
+import {createCommerceApi} from '../src/server/commerce.mjs';
+
+test('welcome: consented private intake persists; FIRST10 is a server-checked first physical order discount',t=>{
+ const db=new DatabaseSync(':memory:');t.after(()=>db.close());migrate(db);
+ db.exec(`INSERT INTO users(id,display_name,email,created_at) VALUES('u','Анна','u@example.invalid',1),('a','Администратор','a@example.invalid',1),('o','Другой клиент','o@example.invalid',1);
+ INSERT INTO clients(id,user_id,created_at) VALUES('c','u',1),('co','o',1);
+ INSERT INTO product_categories VALUES('cat','Сон',1);
+ INSERT INTO products(id,kind,title,price_kopecks,status,category_id) VALUES('p','physical','Подушка',100000,'published','cat'),('d','audio','Практика',100000,'published','cat');
+ INSERT INTO product_variants(id,product_id,sku) VALUES('v','p','P'),('vd','d','D');
+ INSERT INTO inventory_balances(variant_id,on_hand) VALUES('v',10);`);
+ const user={id:'u',permissions:[]},admin={id:'a',permissions:['crm.all']};let clock=100000;
+ let content=createContentApi({db,now:()=>clock});
+ const call=(path,method,actor,data)=>content.handle({req:{method},url:new URL(path,'http://localhost'),data,current:{user:actor}}).body;
+ const answers=[2,1,1,2,0];
+ assert.throws(()=>call('/api/content/sleep-intake','POST',null,{answers,consent:true}),e=>e.status===401);
+ assert.throws(()=>call('/api/content/sleep-intake','POST',user,{answers,consent:false}),e=>e.status===400);
+ assert.throws(()=>call('/api/content/sleep-intake','POST',user,{answers:[9,0,0,0,0],consent:true}),e=>e.status===400);
+ call('/api/content/sleep-intake','POST',user,{answers,consent:true});
+ assert.throws(()=>call('/api/content/sleep-intake','POST',user,{answers,consent:true}),e=>e.status===429);
+ for(const actor of [null,user,{id:'o',permissions:[]},{id:'a',permissions:['content.manage']}])assert.throws(()=>call('/api/content/sleep-intake','GET',actor),e=>[401,403].includes(e.status));
+ content=createContentApi({db,now:()=>clock});const rows=call('/api/content/sleep-intake','GET',admin).intakes;assert.equal(rows.length,1);assert.deepEqual(rows[0].answers,answers);assert.equal(rows[0].display_name,'Анна');
+ db.exec("INSERT INTO reviews(id,client_id,product_id,rating,body,status,created_at,updated_at) VALUES('r','c','p',5,'Отлично','published',1,1);");const home=call('/api/content/home','GET',null);assert.equal(home.highlights.reviews[0].author_name,'Анна');assert.ok(!JSON.stringify(home).includes('answers'));assert.equal(db.prepare("SELECT metadata_json FROM audit_events WHERE action='sleep_intake_submitted'").get().metadata_json,'{}');
+ const commerce=createCommerceApi({db,now:()=>clock}),res={setHeader(){},getHeader(){}};
+ const shop=(path,method='GET',data=null)=>commerce.handle({req:{method,headers:{}},res,url:new URL(path,'http://localhost'),data,current:{user}}).body;
+ shop('/api/cart/items','POST',{productId:'p'});shop('/api/cart/items','POST',{productId:'d'});
+ const cart=shop('/api/cart/promo','POST',{code:'FIRST10'});assert.equal(cart.discount,10000);assert.equal(cart.subtotal,200000);
+ db.prepare("INSERT INTO orders(id,client_id,status,subtotal_kopecks,discount_kopecks,delivery_kopecks,total_kopecks,created_at,contact_json,delivery_json,request_key,cart_version) VALUES('old','c','awaiting_payment',1,0,0,1,1,'{}','{}','prior-order-key',1)").run();
+ assert.match(shop('/api/cart').promoError,/первого заказа/);assert.throws(()=>shop('/api/cart/promo','POST',{code:'FIRST10'}),e=>e.status===400);
+ db.exec("UPDATE orders SET status='cancelled' WHERE id='old'");assert.equal(shop('/api/cart').discount,10000);
+});
