@@ -1,3 +1,4 @@
+import {enrichSpecialists} from './enrich-specialists.mjs';
 import {enrichPresentation} from './enrich-presentation.mjs';
 import {installPracticeMedia} from './install-practice-media.mjs';
 import {runtime} from '../src/server/runtime.mjs';
@@ -21,7 +22,7 @@ if(config.mode==='presentation'&&(!existsSync(path.join(dataDirectory,'presentat
 const db=new DatabaseSync(path.join(dataDirectory,'krinzh.sqlite'));
 migrate(db);
 installPracticeMedia(db,dataDirectory);
-if(config.mode==='presentation'){try{enrichPresentation(db);}catch(error){console.error('Presentation examples:',error.message);}}
+if(config.mode==='presentation'){try{enrichPresentation(db);enrichSpecialists(db);}catch(error){console.error('Presentation examples:',error.message);}}
 if(config.mode==='presentation'&&db.prepare('SELECT count(*) n FROM users WHERE is_demo!=1').get().n)throw Error('Presentation database must contain synthetic accounts only');
 db.prepare('DELETE FROM auth_sessions WHERE expires_at<=?').run(Date.now());
 db.prepare('DELETE FROM auth_rate_limits WHERE expires_at<=?').run(Date.now());
