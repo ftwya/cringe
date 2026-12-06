@@ -96,3 +96,5 @@
 
 .welcome-hero .text-link{color:#f4e9d3}.welcome-hero .hero-copy{max-width:50%}
 @media(max-width:600px){.welcome-hero{display:flex;flex-direction:column;align-items:stretch;padding:26px 24px}.welcome-hero .hero-copy{max-width:100%}.welcome-hero .hero-art{position:static;width:100%;max-width:100%;height:auto;opacity:1;transform:none;margin-top:24px;border-radius:18px}}
+
+.discovery-cover{display:block;width:100%;height:175px;object-fit:cover;border-radius:16px;margin-bottom:20px}.venue-cover{height:240px}.diary-invite h3{font-family:Georgia,serif;font-size:1.9rem}.diary-invite .button{margin-top:12px}.welcome-product{padding-top:18px}.welcome-product .eyebrow{display:block;margin:10px 0}.diary-invite{margin-bottom:26px}

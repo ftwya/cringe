@@ -1,3 +1,4 @@
+import {installPracticeMedia} from './install-practice-media.mjs';
 import {runtime} from '../src/server/runtime.mjs';
 import {existsSync,readFileSync} from 'node:fs';
 import {createNotificationApi} from '../src/server/notifications.mjs';
@@ -18,6 +19,7 @@ mkdirSync(dataDirectory,{recursive:true});
 if(config.mode==='presentation'&&(!existsSync(path.join(dataDirectory,'presentation.json'))||JSON.parse(readFileSync(path.join(dataDirectory,'presentation.json'),'utf8')).dataset!=='synthetic-presentation-v1'||!JSON.parse(readFileSync(path.join(dataDirectory,'presentation.json'),'utf8')).complete))throw Error('First prepare a separate presentation database: npm run demo:prepare');
 const db=new DatabaseSync(path.join(dataDirectory,'krinzh.sqlite'));
 migrate(db);
+installPracticeMedia(db,dataDirectory);
 if(config.mode==='presentation'&&db.prepare('SELECT count(*) n FROM users WHERE is_demo!=1').get().n)throw Error('Presentation database must contain synthetic accounts only');
 db.prepare('DELETE FROM auth_sessions WHERE expires_at<=?').run(Date.now());
 db.prepare('DELETE FROM auth_rate_limits WHERE expires_at<=?').run(Date.now());
@@ -26,7 +28,7 @@ const identity=createIdentityApi({db,allowedOrigins:config.allowedOrigins,secure
 const notices=createNotificationApi({db}),sales=createSalesApi({db}),inventory=createInventoryApi({db});
 const background=setInterval(()=>{try{sales.process();notices.process();inventory.expire();}catch(e){console.error('Local scheduler:',e.message);}},15000);background.unref();
 const root = fileURLToPath(new URL('../dist/', import.meta.url));
-const types = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.svg':'image/svg+xml', '.png':'image/png', '.webmanifest':'application/manifest+json' };
+const types = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.svg':'image/svg+xml', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.webmanifest':'application/manifest+json' };
 const server = http.createServer(async (req,res) => {
   try {
     const url = new URL(req.url,'http://127.0.0.1');
