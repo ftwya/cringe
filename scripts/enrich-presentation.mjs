@@ -1,3 +1,4 @@
+import {createSalesApi} from '../src/server/sales.mjs';
 import {readFileSync} from 'node:fs';
 import {createCommerceApi} from '../src/server/commerce.mjs';
 import {createInventoryApi} from '../src/server/inventory.mjs';
@@ -10,8 +11,9 @@ import {normalizeSearch} from '../src/server/crm.mjs';
 // Additive fictional operating history, exclusively for the isolated presentation dataset.
 // IDs and checkout keys make interrupted runs resumable; an audit marker prevents reseeding.
 export function enrichPresentation(db,{now=Date.now}={}){
- if(db.prepare("SELECT 1 FROM audit_events WHERE id='presentation-operations-v1-complete'").get())return false;
  if(!db.prepare("SELECT 1 FROM users WHERE id='demo-admin' AND is_demo=1").get()||db.prepare('SELECT 1 FROM users WHERE is_demo<>1').get())throw Error('Operating examples require an exclusively synthetic presentation database');
+ db.prepare("UPDATE automation_rules SET event='program_request_created' WHERE id='presentation-ops-rule' AND event='new_client'").run();
+ if(db.prepare("SELECT 1 FROM audit_events WHERE id='presentation-operations-v1-complete'").get())return false;
  const DAY=86400000,HOUR=3600000,base=db.prepare("SELECT occurred_at FROM audit_events WHERE id='presentation-operations-v1-start'").get()?.occurred_at||now();let clock=base;
  const run=(sql,...args)=>db.prepare(sql).run(...args),one=(sql,...args)=>db.prepare(sql).get(...args),all=(sql,...args)=>db.prepare(sql).all(...args);
  const audit=(id,action,entity,entityId,client=null,at=clock)=>run('INSERT OR IGNORE INTO audit_events(id,actor_id,client_id,action,entity_type,entity_id,occurred_at) VALUES(?,?,?,?,?,?,?)',id,'demo-admin',client,action,entity,entityId,at);
@@ -120,7 +122,7 @@ export function enrichPresentation(db,{now=Date.now}={}){
    audit(id+'-event','deal_updated','deal',id,linked?.client_id||cid,base-(i+1)*HOUR);
   });
   run("INSERT OR IGNORE INTO crm_segments VALUES('presentation-ops-segment','Интерес к обучению','{\"source\":\"vk\"}','demo-admin')");
-  run("INSERT OR IGNORE INTO automation_rules VALUES('presentation-ops-rule','new_client','Связаться после нового обращения',24,'demo-sales',1,?)",base-20*DAY);
+  run("INSERT OR IGNORE INTO automation_rules VALUES('presentation-ops-rule','program_request_created','Связаться после нового обращения',24,'demo-sales',1,?)",base-20*DAY);
   run("INSERT OR IGNORE INTO suppliers VALUES('presentation-ops-supplier','Поставка товаров для отдыха','Поставщик учебного каталога · supply@krinzh.invalid')");
   // Support dialogues: public replies synchronize with the client, internal notes stay private.
   for(let i=0;i<5;i++){const cid=clients[i];if(!one('SELECT 1 FROM sleep_intakes WHERE client_id=?',cid))run('INSERT OR IGNORE INTO sleep_intakes VALUES(?,?,?,?,?)','presentation-ops-intake-'+i,cid,JSON.stringify([2,1,i%3,1,i%4]),'Учебный пример ответов и согласия в синтетическом наборе данных.',base-(i+1)*HOUR);}
@@ -160,6 +162,7 @@ export function enrichPresentation(db,{now=Date.now}={}){
  clock=base-3*DAY;
  if(!call(commerce,'presentation-person-6','/api/cart').items.length)call(commerce,'presentation-person-6','/api/cart/items',{productId:'mask'});
  clock=base;
+ createSalesApi({db,now:()=>clock}).process();
  createNotificationApi({db,now:()=>clock}).process();
  if(all('PRAGMA foreign_key_check').length)throw Error('Presentation operating examples contain broken references');
  audit('presentation-operations-v1-complete','presentation_examples_completed','dataset','synthetic-presentation-v1');
