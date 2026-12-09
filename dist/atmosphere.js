@@ -11,10 +11,32 @@ const hills=[{y:.72,c:lerp3([151,182,155],[146,122,126],[28,40,55],p),k:0},{y:.8
 ctx.strokeStyle=rgb(lerp3([62,108,77],[59,73,66],[10,20,29],p));ctx.lineWidth=.75;for(let i=0;i<100;i++){const x=i/99*W,h=18+Math.sin(i*12.23)*12;ctx.beginPath();ctx.moveTo(x,H);ctx.quadraticCurveTo(x-3,H-h*.6,x+Math.sin(i*3)*6,H-h);ctx.stroke()}
 }
 
-function frame(){raf=0;if(document.hidden||!ctx)return;const still=reduced.matches||document.documentElement.dataset.reduceMotion==='true';current=still?target:current+(target-current)*.1;if(Math.abs(last-current)>.0001){draw(current);last=current;}if(Math.abs(target-current)>.0002)raf=requestAnimationFrame(frame);}
-function schedule(){if(!raf)raf=requestAnimationFrame(frame);}
-export function refreshAtmosphere(){const home=document.body.dataset.screen==='client/home';target=document.documentElement.dataset.theme==='night'?1:home?Math.min(1,Math.max(0,scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight))):.12;schedule();}
-function resize(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,W<760?1.5:2);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx?.setTransform(dpr,0,0,dpr,0,0);last=-1;refreshAtmosphere();}
-addEventListener('scroll',refreshAtmosphere,{passive:true});addEventListener('resize',resize,{passive:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden){last=-1;refreshAtmosphere();}});reduced.addEventListener('change',refreshAtmosphere);
-new MutationObserver(refreshAtmosphere).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-reduce-motion']});
-new ResizeObserver(refreshAtmosphere).observe(document.body);resize();
+// Keep scroll rendering cheap: one viewport-sized layer, at most 30 frames/sec.
+let lastFrame=0;
+function frame(timestamp){raf=0;if(document.hidden||!ctx)return;if(timestamp-lastFrame<33){raf=requestAnimationFrame(frame);return;}lastFrame=timestamp;
+ const still=reduced.matches||document.documentElement.dataset.reduceMotion==='true';
+ current=still?target:current+(target-current)*.2;
+ if(Math.abs(target-current)<.002)current=target;
+ if(last<0||Math.abs(last-current)>.002){draw(current);last=current;}
+ if(current!==target)raf=requestAnimationFrame(frame);
+}
+function schedule(){if(!raf&&!document.hidden)raf=requestAnimationFrame(frame);}
+export function refreshAtmosphere(){
+ // The landscape follows the page, not a saved dark/automatic UI preference.
+ // Loading placeholders must never turn a short page into a full-night scene.
+ const home=document.body.dataset.screen==='client/home',ready=document.querySelector('.daylight-hero');
+ const distance=document.documentElement.scrollHeight-innerHeight;
+ target=home&&ready&&distance>innerHeight*.5?Math.min(1,Math.max(0,scrollY/distance)):0;
+ schedule();
+}
+function resize(){const width=innerWidth,height=innerHeight;
+ if(width===W&&height===H)return;
+ W=width;H=height;dpr=1;canvas.width=W;canvas.height=H;
+ ctx?.setTransform(1,0,0,1,0,0);last=-1;refreshAtmosphere();
+}
+addEventListener('scroll',refreshAtmosphere,{passive:true});addEventListener('resize',resize,{passive:true});
+addEventListener('hashchange',()=>{current=target=0;last=-1;schedule();});
+// Content length changes are handled after rendering, without observing the whole body.
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&raf){cancelAnimationFrame(raf);raf=0;}else if(!document.hidden){last=-1;refreshAtmosphere();}});
+reduced.addEventListener('change',refreshAtmosphere);
+new MutationObserver(refreshAtmosphere).observe(document.documentElement,{attributes:true,attributeFilter:['data-reduce-motion']});resize();
