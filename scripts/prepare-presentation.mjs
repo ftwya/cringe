@@ -22,7 +22,7 @@ export function preparePresentation(){
  }
  const db=new DatabaseSync(database);
  try{
- const names={client:'Анна Морозова',specialist:'Елена Волкова',admin:'Александр Соколов',director:'Ирина Лебедева',department_head:'Ольга Орлова',sales:'Михаил Белов',content:'Мария Кузнецова',support:'Андрей Лисов',warehouse:'Павел Смирнов'};
+ const names={client:'Анна Морозова',specialist:'Артём Воробьев',admin:'Александр Соколов',director:'Ирина Лебедева',department_head:'Ольга Орлова',sales:'Михаил Белов',content:'Мария Кузнецова',support:'Андрей Лисов',warehouse:'Павел Смирнов'};
  for(const [role,name] of Object.entries(names))db.prepare('UPDATE users SET display_name=?,search_name=? WHERE id=? AND is_demo=1').run(name,normalizeSearch(name),'demo-'+role);
  ['Наталья Миронова','Дмитрий Зайцев','Софья Лукина'].forEach((name,i)=>db.prepare('UPDATE users SET display_name=?,search_name=? WHERE id=? AND is_demo=1').run(name,normalizeSearch(name),'demo-crm-user-'+(i+1)));
  db.exec("UPDATE product_variants SET sku='KR-'||substr(sku,6) WHERE sku LIKE 'DEMO-%';UPDATE clients SET source_detail='Учебный пример источника' WHERE source_detail='Демонстрационный пример источника';UPDATE departments SET name=CASE id WHEN 'demo-dept-1' THEN 'Основное подразделение' ELSE 'Склад и доставка' END;UPDATE delivery_methods SET name=CASE id WHEN 'courier' THEN 'Курьер' WHEN 'pickup' THEN 'Самовывоз' ELSE 'Пункт выдачи' END;UPDATE users SET specialty='Специалист по привычкам сна' WHERE id='demo-specialist';UPDATE clients SET manager_id='demo-sales' WHERE id='demo-client-card';");
