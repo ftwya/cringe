@@ -139,3 +139,18 @@ h1,h2,h3{text-wrap:balance}h1{font-family:-apple-system,BlinkMacSystemFont,"Sego
 .broadcast-archive-intro p{max-width:62ch;font-size:clamp(1rem,2vw,1.24rem);font-weight:600;line-height:1.55}
 .broadcast-preview{display:grid;gap:12px}
 .broadcast-preview .discovery-cover{max-height:180px}
+
+.venue-card{display:flex;flex-direction:column;scroll-margin-top:24px}
+.venue-card>.venue-glass-button,.venue-card>.venue-actions{margin-top:auto;align-self:start}
+.venue-actions{display:flex;flex-wrap:wrap;gap:8px;padding-top:12px}
+.venue-actions:empty{display:none}
+.venue-glass-button,.site-footer .footer-links a,.site-footer .community-footer{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 15px;border-radius:999px;border:1px solid #263d492a;background:linear-gradient(155deg,#ffffffa6,#a2c6c05e);box-shadow:inset 0 1px 0 #ffffff9e,0 3px 10px #142c3912;font-size:.86rem;font-weight:650;text-align:center;text-decoration:none}
+.venue-glass-button{color:var(--ink)}
+.venue-glass-button:hover,.site-footer a:hover{filter:brightness(.91)}
+.footer.site-footer{display:flex;flex-flow:row wrap;align-items:center;justify-content:space-between;gap:12px 20px;background:#102633b8;color:#fff;border-top:1px solid #ffffff55;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.site-footer .footer-links{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.site-footer .footer-links a{color:inherit;background:#ffffff16;border-color:#ffffff55;box-shadow:inset 0 1px 0 #ffffff33}
+.site-footer .community-footer{color:#102942;background:linear-gradient(145deg,#f3fbff,#a6d9fc);border-color:#e1f3ff;--vk-icon-ink:#fff}
+:root[data-contrast=high] .footer.site-footer{background:var(--surface);color:var(--ink);backdrop-filter:none;-webkit-backdrop-filter:none}
+:root[data-contrast=high] .venue-glass-button,:root[data-contrast=high] .site-footer .footer-links a{background:var(--surface);border-color:currentColor}
+@media(max-width:760px){.footer.site-footer{justify-content:center;text-align:center}.site-footer .footer-links{justify-content:center}.footer-copyright{width:100%;order:1}}
