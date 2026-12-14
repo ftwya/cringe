@@ -454,7 +454,7 @@ const notificationsUi=createNotificationsUi({api,escape,heading,button,getPage:(
 const contentUi=createContentUi({api,escape,heading,button,getPage:()=>page,getRole:()=>role,getUser:()=>identityState.user,render,showDialog});
 const careUi=createCareUi({api,escape,heading,button,getPage:()=>page,getRole:()=>role,getUser:()=>identityState.user,render,showDialog});
 const inventoryUi=createInventoryUi({api,escape,heading,button,getPage:()=>page,getRole:()=>role,render,showDialog});
-const salesUi=createSalesUi({api,escape,heading,button,getPage:()=>page,getRole:()=>role,getUser:()=>identityState.user,render,showDialog});
+const salesUi=createSalesUi({api,escape,heading,button,getPage:()=>page,getRole:()=>role,getUser:()=>identityState.user,render,showDialog,dialog:modal});
 const programsUi=createProgramsUi({api,escape,heading,button,getUser:()=>identityState.user,getRole:()=>role,render,showDialog});
 const appointmentsUi=createAppointmentsUi({api,escape,heading,button,getPage:()=>page,getRole:()=>role,getUser:()=>identityState.user,render,showDialog});
 const sleepUi=createSleepUi({api,escape,heading,button,getPage:()=>page,getRole:()=>role,getUser:()=>identityState.user,render,showDialog});

@@ -77,10 +77,30 @@ h1,h2,h3{text-wrap:balance}h1{font-family:-apple-system,BlinkMacSystemFont,"Sego
 .footer{background:rgba(15,35,38,.22);color:#fff;border-top:1px solid #ffffff30;box-shadow:none;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);gap:16px;flex-wrap:wrap}.footer a{color:inherit}.community-footer{--vk-icon-ink:#28493e}.footer .community-footer{padding:8px 14px;border:1px solid #ffffff70;border-radius:24px;background:#ffffff14}
 @media(max-width:480px){.profile-account-card{padding:20px}.profile-account-card .profile-contact-details{grid-template-columns:72px minmax(0,1fr);gap:10px 12px}.profile-account-actions .button{font-size:.85rem;padding:10px 15px}.topbar{flex-wrap:wrap;gap:8px}.topbar-greet{flex:1;min-width:100px}.top-actions{flex-basis:100%;justify-content:flex-end;gap:8px}.top-actions .community-header{margin-right:auto}.footer{align-items:flex-start}.footer .community-footer{min-height:44px}}
 :root[data-contrast=high] .footer{background:var(--surface);color:var(--ink);backdrop-filter:none;-webkit-backdrop-filter:none;border-color:var(--ink)}
-.weekly-booking{scroll-margin-top:24px}.booking-calendar-title{display:flex;align-items:start;justify-content:space-between;gap:16px}.booking-calendar-title p{color:var(--muted);font-size:.875rem;margin-top:8px}.booking-week-nav{display:flex;align-items:center;justify-content:center;gap:22px;margin:26px 0}.booking-week-nav .icon-btn:disabled{opacity:.35}.booking-week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:start}.booking-day{min-width:0;border:1px solid var(--line);border-radius:16px;padding:12px 8px;background:#ffffff20}.booking-day h3{font-size:.85rem;text-align:center;text-transform:capitalize;margin:0 0 16px}.booking-day h3 span{display:block;font-size:.78rem;color:var(--muted);margin-top:5px}.booking-day.is-today{border-color:#b78a42;box-shadow:inset 0 2px 0 #e9bd70}.booking-day-times{display:grid;gap:9px}.booking-time{width:100%;min-height:54px;padding:9px 5px;border:1px solid #d5e0dc;border-radius:11px;background:#f2faf4;color:#244b3a;display:grid;gap:3px;text-align:center}.booking-time strong{font-size:.95rem}.booking-time small{font-size:.68rem;line-height:1.3}.booking-time[aria-pressed=true]{background:#e9bd70;color:#243124;border-color:#bc8e46}.booking-time:focus-visible{outline:3px solid var(--focus);outline-offset:3px}.booking-no-times{font-size:.75rem;text-align:center;color:var(--muted);padding:10px 0}.booking-calendar-note{font-size:.85rem;color:var(--muted);margin-top:20px}
 @media(min-width:761px){.sidebar{padding:20px 16px 14px;scrollbar-width:thin}.sidebar .brand{padding:8px 4px 14px;gap:8px}.sidebar .nav{gap:2px}.sidebar .nav a{min-height:40px;padding:8px 12px}.sidebar .nav-label{margin:12px 12px 8px}.sidebar-bottom{padding-top:12px}}
-@media(max-width:1100px){.booking-week-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:600px){.booking-week-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.booking-day{padding:14px 10px}.booking-day-times{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.booking-calendar-title h2{font-size:1.25rem}.booking-time small{font-size:.7rem}.booking-week-nav{gap:16px}.weekly-booking{padding:20px}}
+.consultation-people,.consultation-records .grid{margin-top:14px}
+.consultation-person{display:grid;align-content:start;gap:14px}
+.consultation-person-title{display:flex;align-items:center;gap:14px}
+.consultation-person-title .specialist-portrait{width:60px;height:60px;margin:0;flex-shrink:0}
+.consultation-person .specialist-specialty{margin:4px 0 0}
+.consultation-person details p{margin-top:8px;color:var(--muted)}
+.consultation-person .button{width:fit-content}
+.consultation-records details{margin-top:18px}
+#modal:has([data-booking-dialog]){width:min(580px,calc(100% - 24px));max-height:calc(100dvh - 24px);overscroll-behavior:contain}
+.booking-person{font-weight:600}
+.booking-person span,.booking-calendar-note{color:var(--muted);font-weight:400}
+.booking-week-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0}
+.booking-week-nav .icon-btn{min-width:44px;min-height:44px}
+.booking-week-nav .icon-btn:disabled{opacity:.45}
+.booking-date-list,.booking-time-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
+.booking-date-list .button{min-height:44px;padding:8px;text-transform:capitalize}
+.booking-date-list .button[aria-pressed=true],.booking-time[aria-pressed=true]{background:var(--lav);color:var(--lav-ink);border-color:currentColor}
+.booking-time-list{margin-top:12px}
+.booking-time{display:grid;gap:2px;min-height:50px;padding:8px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--ink);text-align:center}
+.booking-time small{font-size:.77rem;color:var(--muted)}
+[data-booking-dialog] .auth-form.section{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+[data-booking-dialog] .auth-form textarea{min-height:72px}
+@media(max-width:480px){.consultation-person .button{width:100%}.booking-date-list,.booking-time-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Avoid re-blurring dozens of surfaces on every animated-background frame. */
 .card,.quick-card,.settings-card,.metric,.panel,.welcome-intake,.welcome-story,.welcome-vk,.welcome-promo,.ritual,.library-callout,.auth-welcome{backdrop-filter:none;-webkit-backdrop-filter:none}
