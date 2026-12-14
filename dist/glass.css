@@ -111,3 +111,15 @@ h1,h2,h3{text-wrap:balance}h1{font-family:-apple-system,BlinkMacSystemFont,"Sego
 .program-cover{width:100%;height:clamp(150px,18vw,235px);object-fit:cover}
 .program-date{display:block;width:fit-content;margin:.9rem 0 .35rem;padding:.45rem .8rem;border-radius:.65rem;background:var(--gold);color:#243124;font-size:1.04rem;font-weight:700}
 .program-application{margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--line)}
+
+.product-detail{max-width:760px;margin-inline:auto}
+.product-detail-media>img,.product-detail-media>.card-art{display:block;width:100%;height:clamp(170px,32vw,290px)!important}
+.product-detail-media>img{object-fit:cover}
+.product-detail-content{display:grid;gap:14px}
+.product-detail-price{font-size:clamp(1.45rem,3vw,2rem);margin:0}
+.product-detail-content .crm-details:empty{display:none}
+.product-detail-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;align-items:center}
+.product-detail-actions .button{min-height:44px}
+.product-variant{flex-basis:100%}
+.booking-success{display:grid;gap:10px;padding-top:16px}
+@media(max-width:480px){.product-detail-actions .button{width:100%}}
