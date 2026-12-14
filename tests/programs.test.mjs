@@ -34,4 +34,14 @@ test('programs: one final seat, checkout and payment, expiry, individual request
  const attempts=await Promise.all([client.request('/api/programs/departures/'+d.id+'/book',{}),other.request('/api/programs/departures/'+d.id+'/book',{})]);assert.deepEqual(attempts.map(r=>r.status).sort(),[201,409]);const buyer=attempts[0].status===201?client:other;
  const cart=await ok(buyer,'/api/cart');const {order}=await ok(buyer,'/api/checkout',{requestKey:'retreat-order-1234567',version:cart.version,quoteToken:cart.quoteToken,contact:{name:'Участник',phone:'+70000000001',email:'client@example.invalid'},delivery:{}});const pay=await ok(buyer,'/api/payments/start',{orderId:order.id,method:'card'});await ok(buyer,'/api/payments/'+pay.payment.id+'/demo',{outcome:'succeeded',confirmationToken:pay.confirmationToken});assert.equal(db.prepare("SELECT status FROM program_bookings WHERE order_id=?").get(order.id).status,'confirmed');assert.equal((await ok(client,'/api/programs')).departures[0].free,0);
  const req={productId:'individual',specialistId:'specialist',request:'Согласовать программу',desiredTime:'Вечером',requestKey:'individual-request-123'};const r=await ok(client,'/api/programs/requests',req);assert.equal((await ok(client,'/api/programs/requests',req)).id,r.id);assert.equal(db.prepare('SELECT count(*) n FROM deals').get().n,1);assert.equal(db.prepare('SELECT count(*) n FROM tasks').get().n,1);assert.equal((await other.request('/api/programs/requests/'+r.id,{version:1,status:'approved',specialistId:'specialist'},'PATCH')).status,404);await ok(admin,'/api/programs/requests/'+r.id,{version:1,status:'approved',specialistId:'specialist'},'PATCH');assert.equal((await ok(client,'/api/programs')).requests[0].status,'approved');
+ const retreatRequest={productId:'retreat',departureId:d.id,specialistId:null,request:'Подскажите, что взять с собой',desiredTime:'',requestKey:'retreat-inquiry-123'};
+ assert.equal((await client.request('/api/programs/requests',{...retreatRequest,departureId:'missing'})).status,404);
+ const inquiry=await ok(client,'/api/programs/requests',retreatRequest);
+ assert.equal((await ok(client,'/api/programs/requests',retreatRequest)).id,inquiry.id);
+ const adminInquiry=(await ok(admin,'/api/programs')).requests.find(({id})=>id===inquiry.id);
+ assert.equal(adminInquiry.kind,'retreat');
+ assert.match(adminInquiry.desired_time,/04\.12\.2026/);
+ assert.equal(db.prepare('SELECT count(*) n FROM tasks WHERE deal_id=?').get(adminInquiry.deal_id).n,1);
+ assert.equal(db.prepare('SELECT count(*) n FROM program_bookings').get().n,1);
+ assert.ok(!(await ok(other,'/api/programs')).requests.some(({id})=>id===inquiry.id));
 });

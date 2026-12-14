@@ -88,3 +88,6 @@ h1,h2,h3{text-wrap:balance}h1{font-family:-apple-system,BlinkMacSystemFont,"Sego
 /* Translucency and the refractive edge preserve the glass appearance. */
 :root[data-theme=night] .daylight-hero{color:#142635}
 :root[data-theme=night] .daylight-hero :is(p,.eyebrow,.landing-caption){color:#304d5b}
+.program-cover{width:100%;height:clamp(150px,18vw,235px);object-fit:cover}
+.program-date{display:block;width:fit-content;margin:.9rem 0 .35rem;padding:.45rem .8rem;border-radius:.65rem;background:var(--gold);color:#243124;font-size:1.04rem;font-weight:700}
+.program-application{margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--line)}
