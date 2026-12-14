@@ -130,3 +130,5 @@ h1,h2,h3{text-wrap:balance}h1{font-family:-apple-system,BlinkMacSystemFont,"Sego
 .product-preview-purchase{display:grid;gap:8px}
 .product-preview-purchase .button{width:100%;min-height:44px}
 .catalog-secondary button.text-link{min-height:44px}
+
+.welcome-section>.broadcast-home-intro{max-width:65ch;margin:0 0 18px;font-size:clamp(1rem,1.8vw,1.2rem);font-weight:600;line-height:1.55;color:var(--ink)}
