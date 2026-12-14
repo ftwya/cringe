@@ -132,3 +132,10 @@ h1,h2,h3{text-wrap:balance}h1{font-family:-apple-system,BlinkMacSystemFont,"Sego
 .catalog-secondary button.text-link{min-height:44px}
 
 .welcome-section>.broadcast-home-intro{max-width:65ch;margin:0 0 18px;font-size:clamp(1rem,1.8vw,1.2rem);font-weight:600;line-height:1.55;color:var(--ink)}
+
+.welcome-section>.broadcast-home-intro,.broadcast-archive-intro{background:var(--surface);color:var(--ink)}
+.welcome-section>.broadcast-home-intro{padding:14px 18px;border:1px solid var(--line);border-radius:16px}
+.broadcast-archive-intro{display:grid;justify-items:start;gap:18px;margin-bottom:24px}
+.broadcast-archive-intro p{max-width:62ch;font-size:clamp(1rem,2vw,1.24rem);font-weight:600;line-height:1.55}
+.broadcast-preview{display:grid;gap:12px}
+.broadcast-preview .discovery-cover{max-height:180px}
